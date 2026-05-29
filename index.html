@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TrackSentinel AI — Real-Time Race Safety & Incident Intelligence System. AI-powered incident detection, severity classification, and Race Director decision support for Formula 1.">
+  <meta name="keywords" content="TrackSentinel, F1, Formula 1, Race Safety, AI, IBM Granite, Incident Detection, Race Director">
+  <meta name="author" content="TrackSentinel AI Team">
+  <title>TrackSentinel AI — Race Safety Intelligence</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/src/styles/index.css">
+  <link rel="stylesheet" href="/src/styles/dashboard.css">
+  <link rel="stylesheet" href="/src/styles/components.css">
+</head>
+<body>
+
+  <!-- ═══ STATUS BAR ═══ -->
+  <header id="status-bar" class="status-bar">
+    <div class="status-bar__left">
+      <div class="status-bar__logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">TRACK<span class="logo-accent">SENTINEL</span></span>
+        <span class="logo-badge">AI</span>
+      </div>
+      <div id="track-status-indicator" class="status-indicator status-indicator--green">
+        <span class="status-dot"></span>
+        <span id="track-status-text">GREEN FLAG</span>
+      </div>
+    </div>
+    <div class="status-bar__center">
+      <div class="race-info">
+        <span class="race-info__label">MONACO GRAND PRIX</span>
+        <div class="race-info__stats">
+          <div class="stat">
+            <span class="stat__label">LAP</span>
+            <span id="lap-counter" class="stat__value">1<span class="stat__dim">/78</span></span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat__label">ELAPSED</span>
+            <span id="elapsed-time" class="stat__value">00:00:00</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat__label">TRACK</span>
+            <span id="track-temp" class="stat__value">42°C</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat__label">WEATHER</span>
+            <span id="weather" class="stat__value">DRY ☀️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status-bar__right">
+      <div class="system-status">
+        <span class="system-dot system-dot--active"></span>
+        <span class="system-label">IBM GRANITE</span>
+      </div>
+      <div class="system-status">
+        <span class="system-dot system-dot--active"></span>
+        <span class="system-label">LANGFLOW</span>
+      </div>
+      <div class="system-status">
+        <span class="system-dot system-dot--active"></span>
+        <span class="system-label">DOCLING</span>
+      </div>
+      <button id="btn-trigger-incident" class="btn-trigger" title="Trigger Critical Demo Incident">
+        🚨 TRIGGER INCIDENT
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN DASHBOARD ═══ -->
+  <main id="dashboard" class="dashboard">
+
+    <!-- Left: 3D Track View -->
+    <section id="track-viewport" class="panel panel--track">
+      <div class="panel__header">
+        <h2 class="panel__title">3D TRACK VIEW</h2>
+        <div class="panel__controls">
+          <button id="btn-reset-camera" class="btn-icon" title="Reset Camera">⟲</button>
+          <button id="btn-toggle-labels" class="btn-icon btn-icon--active" title="Toggle Zone Labels">📍</button>
+          <button id="btn-toggle-cars" class="btn-icon btn-icon--active" title="Toggle Cars">🏎️</button>
+        </div>
+      </div>
+      <div id="three-container" class="three-container">
+        <div id="three-loading" class="three-loading">
+          <div class="loading-spinner"></div>
+          <span>Initializing 3D Scene...</span>
+        </div>
+      </div>
+      <!-- Telemetry strip below 3D view -->
+      <div id="telemetry-strip" class="telemetry-strip">
+        <div class="telemetry-strip__header">
+          <span class="telemetry-strip__title">LIVE TELEMETRY</span>
+          <select id="telemetry-car-select" class="telemetry-select">
+            <!-- populated by JS -->
+          </select>
+        </div>
+        <div id="telemetry-charts" class="telemetry-charts">
+          <div class="telemetry-chart">
+            <span class="telemetry-chart__label">SPEED</span>
+            <canvas id="chart-speed" class="chart-canvas"></canvas>
+            <span id="speed-value" class="telemetry-chart__value">0 <small>km/h</small></span>
+          </div>
+          <div class="telemetry-chart">
+            <span class="telemetry-chart__label">G-FORCE</span>
+            <canvas id="chart-gforce" class="chart-canvas"></canvas>
+            <span id="gforce-value" class="telemetry-chart__value">0.0 <small>G</small></span>
+          </div>
+          <div class="telemetry-chart">
+            <span class="telemetry-chart__label">THROTTLE</span>
+            <canvas id="chart-throttle" class="chart-canvas"></canvas>
+            <span id="throttle-value" class="telemetry-chart__value">0<small>%</small></span>
+          </div>
+          <div class="telemetry-chart">
+            <span class="telemetry-chart__label">BRAKE</span>
+            <canvas id="chart-brake" class="chart-canvas"></canvas>
+            <span id="brake-value" class="telemetry-chart__value">0<small>%</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center: Incident Feed -->
+    <section id="incident-panel" class="panel panel--incidents">
+      <div class="panel__header">
+        <h2 class="panel__title">INCIDENT FEED</h2>
+        <span id="incident-count" class="panel__badge">0</span>
+      </div>
+      <div id="incident-feed" class="incident-feed">
+        <div class="incident-feed__empty">
+          <span class="empty-icon">✓</span>
+          <span>No active incidents</span>
+          <span class="empty-sub">System monitoring all 20 cars</span>
+        </div>
+      </div>
+
+      <!-- Marshal Board below incidents -->
+      <div class="marshal-board">
+        <div class="panel__header">
+          <h2 class="panel__title">MARSHAL ZONES</h2>
+        </div>
+        <div id="marshal-zones-grid" class="marshal-grid">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Decision Panel + XAI -->
+    <section id="decision-section" class="panel panel--decision">
+      <div class="panel__header">
+        <h2 class="panel__title">AI DECISION SUPPORT</h2>
+        <span class="panel__powered">Powered by IBM Granite</span>
+      </div>
+
+      <!-- Active Decision -->
+      <div id="decision-panel" class="decision-panel">
+        <div class="decision-panel__empty">
+          <div class="decision-empty-icon">◈</div>
+          <span>Awaiting incident for analysis</span>
+          <span class="empty-sub">AI classification pipeline ready</span>
+        </div>
+      </div>
+
+      <!-- XAI Reasoning -->
+      <div id="xai-panel" class="xai-panel">
+        <div class="panel__header">
+          <h2 class="panel__title">XAI REASONING CHAIN</h2>
+          <span class="panel__powered">Explainable AI</span>
+        </div>
+        <div id="xai-content" class="xai-content">
+          <div class="xai-empty">
+            <span>Reasoning chain will appear when incident is classified</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Query -->
+      <div id="doc-query-panel" class="doc-query-panel">
+        <div class="panel__header">
+          <h2 class="panel__title">FIA DOCUMENT INTELLIGENCE</h2>
+          <span class="panel__powered">IBM Docling</span>
+        </div>
+        <div class="doc-query__input-wrap">
+          <input id="doc-query-input" type="text" class="doc-query__input" placeholder="Query FIA regulations & precedents..." />
+          <button id="doc-query-btn" class="doc-query__btn">Search</button>
+        </div>
+        <div id="doc-query-results" class="doc-query__results">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Radio Comms Overlay -->
+  <div id="radio-overlay" class="radio-overlay radio-overlay--hidden">
+    <div class="radio-overlay__header">
+      <span class="radio-icon">📻</span>
+      <span class="radio-label">MARSHAL RADIO</span>
+    </div>
+    <div id="radio-messages" class="radio-messages">
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Main Script -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

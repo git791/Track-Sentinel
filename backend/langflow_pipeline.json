@@ -1,0 +1,53 @@
+{
+  "description": "Dummy Langflow export for TrackSentinel Incident Classification. Import this into the Langflow UI.",
+  "data": {
+    "nodes": [
+      {
+        "id": "input_telemetry",
+        "type": "CustomComponent",
+        "data": {
+          "node": {
+            "name": "Telemetry Input",
+            "description": "Receives raw incident JSON"
+          }
+        }
+      },
+      {
+        "id": "docling_vector_store",
+        "type": "VectorStore",
+        "data": {
+          "node": {
+            "name": "Docling Vector Store",
+            "description": "Searches FIA Regulations and Historical Incidents"
+          }
+        }
+      },
+      {
+        "id": "granite_llm",
+        "type": "LLM",
+        "data": {
+          "node": {
+            "name": "IBM Granite 3.2:2B",
+            "description": "Classifies severity and generates XAI reasoning"
+          }
+        }
+      },
+      {
+        "id": "output_dashboard",
+        "type": "CustomComponent",
+        "data": {
+          "node": {
+            "name": "Dashboard Output",
+            "description": "Returns structured JSON to FastAPI"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "source": "input_telemetry", "target": "docling_vector_store" },
+      { "source": "input_telemetry", "target": "granite_llm" },
+      { "source": "docling_vector_store", "target": "granite_llm" },
+      { "source": "granite_llm", "target": "output_dashboard" }
+    ]
+  }
+}

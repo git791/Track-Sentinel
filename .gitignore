@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+backend/venv/
+backend/__pycache__/
+.pytest_cache/
+
+# Environment variables
+.env
+.env.local
+
+# Build output
+dist/
+build/
+.DS_Store
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Generated files / DBs (Optional, depending on if you want to commit your PDFs)
+# backend/documents/
+# backend/faiss_index/

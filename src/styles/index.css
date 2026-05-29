@@ -1,0 +1,219 @@
+/* ═══════════════════════════════════════════════════════════════
+   TrackSentinel AI — Design System (index.css)
+   IBM Carbon-Inspired Dark Theme with Glassmorphism
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── CSS Custom Properties ─── */
+:root {
+  /* Primary Palette */
+  --color-primary: #4589FF;
+  --color-primary-hover: #0043CE;
+  --color-primary-glow: rgba(69, 137, 255, 0.4);
+  --color-primary-subtle: rgba(69, 137, 255, 0.08);
+
+  /* Accent */
+  --color-accent: #FF6B35;
+  --color-accent-hover: #E85A24;
+  --color-accent-glow: rgba(255, 107, 53, 0.4);
+
+  /* Semantic */
+  --color-success: #24A148;
+  --color-success-glow: rgba(36, 161, 72, 0.4);
+  --color-warning: #FFB020;
+  --color-warning-glow: rgba(255, 176, 32, 0.4);
+  --color-danger: #DA1E28;
+  --color-danger-glow: rgba(218, 30, 40, 0.5);
+  --color-info: #4589FF;
+
+  /* Surfaces */
+  --surface-base: #060a14;
+  --surface-raised: #0c1222;
+  --surface-overlay: #141c32;
+  --surface-elevated: #1a2444;
+  --surface-glass: rgba(14, 22, 42, 0.75);
+  --surface-glass-border: rgba(69, 137, 255, 0.12);
+
+  /* Text */
+  --text-primary: #f4f4f4;
+  --text-secondary: #a8b4c8;
+  --text-tertiary: #6c7a92;
+  --text-inverse: #161616;
+
+  /* Borders */
+  --border-subtle: rgba(69, 137, 255, 0.1);
+  --border-strong: rgba(69, 137, 255, 0.25);
+  --border-focus: var(--color-primary);
+  --border-danger: rgba(218, 30, 40, 0.3);
+
+  /* Spacing */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+
+  /* Typography */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --text-xs: 0.6875rem;    /* 11px */
+  --text-sm: 0.75rem;      /* 12px */
+  --text-base: 0.8125rem;  /* 13px */
+  --text-md: 0.875rem;     /* 14px */
+  --text-lg: 1rem;         /* 16px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 2rem;        /* 32px */
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow-primary: 0 0 20px var(--color-primary-glow);
+  --shadow-glow-danger: 0 0 20px var(--color-danger-glow);
+  --shadow-glow-success: 0 0 20px var(--color-success-glow);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Z-index layers */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-overlay: 100;
+  --z-modal: 1000;
+  --z-toast: 2000;
+}
+
+/* ─── Reset & Base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--surface-base);
+  color: var(--text-primary);
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* ─── Selection ─── */
+::selection {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* ─── Animations ─── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 8px var(--glow-color, var(--color-primary-glow)); }
+  50% { box-shadow: 0 0 24px var(--glow-color, var(--color-primary-glow)); }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-in-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slide-in-down {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes danger-flash {
+  0%, 100% { background: var(--surface-raised); }
+  50% { background: rgba(218, 30, 40, 0.15); }
+}
+
+@keyframes type-in {
+  from { max-height: 0; opacity: 0; }
+  to { max-height: 200px; opacity: 1; }
+}
+
+@keyframes border-glow {
+  0%, 100% { border-color: var(--border-subtle); }
+  50% { border-color: var(--color-primary); }
+}
+
+/* Utility class for animated entrance */
+.animate-in {
+  animation: slide-in-up 0.3s var(--transition-base) both;
+}
+
+/* Loading spinner */
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border-subtle);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
