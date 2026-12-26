@@ -1,156 +1,109 @@
-# ◈ TRACKSENTINEL AI
-### Real-Time Race Safety & Incident Intelligence System
+# ◈ TrackSentinel AI
 
-**Built for the IBM SkillsBuild AI Builders Challenge — May 2026**
+**Real-time race safety and incident intelligence prototype for Formula 1 Race Control.**
 
----
+Manual incident review and radio coordination in motorsport can take tens of seconds—time in which approaching cars are still at full speed. TrackSentinel AI pairs synthetic car telemetry with local **IBM Granite** classification and **IBM Docling** document retrieval to surface track-flag recommendations and explainable reasoning directly to Race Control.
 
-## 👥 Meet the Team
-* **Mohammed Ayaan Adil Ahmed**
-  * GitHub: [@git791](https://github.com/git791)
-  * Email: [m.ayaan.a.ahmed@gmail.com](mailto:m.ayaan.a.ahmed@gmail.com)
-* **Sufiya Shariff**
-  * GitHub: [@Suf78](https://github.com/Suf78)
-  * Email: [sufiyashariff0786@gmail.com](mailto:sufiyashariff0786@gmail.com)
+> *Built for the IBM SkillsBuild AI Builders Challenge — May 2026.*
 
 ---
 
-## Guide: What is TrackSentinel?
+## 🎥 Demo
 
-Imagine you are watching a Formula 1 race. Cars are zooming at **300 km/h (that's super-duper fast!)**. 
-
-Suddenly, a car crashes into a wall. 💥
-
-Right now, humans have to notice the crash on a camera, talk on a radio, think about the safety rules, and decide what flag to wave (like a Safety Car or a Red Flag to stop the race). This human-thinking part takes **30 to 90 seconds**. In a fast car, 30 seconds is a LONG time. Other cars could crash into the broken car before the drivers are warned!
-
-### Enter TrackSentinel:
-1. **Sensors Go Beep-Beep:** We put sensors on the cars. If a car hits a wall hard (G-force goes *BOOM*) or stops suddenly, the computer detects it in **half a second**.
-2. **AI Listens and Thinks:** Our AI (called **IBM Granite**) reads the sensor numbers and listens to the marshal's radio chatter.
-3. **AI Reads the Rulebooks:** Our scanner (called **IBM Docling**) has already read the long, boring FIA official rulebooks and past crash history. It feeds this information to the AI.
-4. **Instant Action:** Within **2 seconds**, the AI tells the Race Director: *"Hey Boss! Car 5 crashed hard. Based on Article 2.5.5 of the rulebook and a similar crash in 2020, you should deploy the Safety Car immediately. Here is why..."*
-5. **Driver Lives Saved:** The Race Director pushes a button, the drivers are warned instantly, and everyone stays safe. 🏎️🏁
+![TrackSentinel AI Demo — Trigger Incident, 3D Track, Recommendation, and Reasoning](docs/demo.gif)
 
 ---
 
-## 🧠 Technical Overview & Architecture
+## ✨ Features
 
-Unlike other teams building dashboards for lap-time statistics or pit strategies, **TrackSentinel** targets the untouched, high-stakes domain of **race safety operations**. 
+* **3D Track View (Three.js):** Real-time visualization of 20 cars and 12 marshal zones around a Monaco-style circuit, with dynamic flag-status coloring and incident markers.
+* **Live Telemetry Strip:** Interactive Chart.js graphs for Speed, G-Force, Throttle, and Brake inputs per selected driver.
+* **Incident Feed & 🚨 Trigger Incident:** Automatically flags anomalous G-force / speed-drop events, or lets you manually trigger a 67G barrier impact to inspect the full response flow.
+* **AI Decision Support & XAI Reasoning:** Recommends a track response (`Local Yellow`, `VSC`, `Safety Car`, or `Red Flag`) with an action-window countdown, confirm/override controls, and a step-by-step reasoning chain.
+* **FIA Document Intelligence Search (Simulated):** Built-in keyword search over paraphrased FIA Appendix H articles and historical F1 incidents right in the dashboard.
 
-```
-                               ┌────────────────────────┐
-                               │ Synthetic Sensor Feeds │
-                               │   & Radio Transcripts  │
-                               └───────────┬────────────┘
-                                           │
-                                           v
-┌─────────────────┐            ┌────────────────────────┐
-│ FIA Rule PDFs & │            │   Langflow Pipeline    │
-│ Crash Databases │            │      (Orchestrator)    │
-└────────┬────────┘            └───────────┬────────────┘
-         │                                 │
-         │ (Docling Parsing)               │ (Telemetry Ingest)
-         v                                 v
-┌─────────────────┐            ┌────────────────────────┐
-│   FAISS Vector  ├───────────>│    IBM Granite LLM     │
-│      Store      │ (Context)  │ (Classification & XAI) │
-└─────────────────┘            └───────────┬────────────┘
-                                           │
-                                           v
-                               ┌────────────────────────┐
-                               │  Vite Dashboard (UI)   │
-                               │   - 3D Track View      │
-                               │   - Live Charts & XAI  │
-                               └────────────────────────┘
+---
+
+## ⚙️ How It Works
+
+```text
+┌──────────────────────────┐        ┌──────────────────────────────────────┐
+│  Vite / Three.js Frontend│        │  FastAPI Backend (backend/app.py)    │
+│  • Synthetic Telemetry   │ POST   │  • LangChain + Ollama (granite3.2:2b)│
+│  • 3D Track & Charts     ├───────>│  • IBM Docling + FAISS Vector Store  │
+│  • Offline Demo Fallback │ JSON   │  • Returns severity, action, & XAI   │
+└──────────────────────────┘        └──────────────────────────────────────┘
 ```
 
----
-
-## 🛠️ IBM Technology Integration
-
-TrackSentinel leverages the complete IBM ecosystem to solve safety-critical challenges:
-
-1. **IBM Granite (`granite3.2:2b`)**:
-   * **Incident Classification:** Fuses structured telemetry (G-force, Speed drops) with unstructured marshal radio text.
-   * **Explainable AI (XAI):** Generates step-by-step natural language reasoning chains justifying its safety recommendations.
-2. **IBM Docling**:
-   * Extracts text, layouts, and tables from official FIA sporting codes (Appendix H) and historical F1 incident databases.
-   * Turns dense PDF specifications into high-quality Markdown chunks for precise vector embedding.
-3. **Langflow**:
-   * Orchestrates the multi-modal pipeline (Ingestion ➡️ Rule-based Filter ➡️ Vector Retrieval ➡️ LLM Inference ➡️ UI Output).
-   * Provides visual, inspectable, and auditable lineage of the AI decision-making path.
+1. **Telemetry & Detection (Frontend):** `TelemetryEngine.js` simulates 20 cars on track; `IncidentDetector.js` watches for G-force spikes and sudden speed drops.
+2. **Document Indexing (Backend):** On startup, `backend/docling_service.py` uses **IBM Docling** and **FAISS** (`all-MiniLM-L6-v2` embeddings) to parse and index the PDFs in `documents/`.
+3. **Classification & Reasoning (Backend):** `backend/langflow_service.py` retrieves relevant context from the Docling/FAISS store and prompts a local **IBM Granite** model (`granite3.2:2b` via Ollama and **LangChain**) to return a severity level, deployment recommendation, historical precedents, and reasoning steps.
+4. **Offline Fallback:** If the Python backend is unreachable, the frontend falls back to a lightweight offline response so the UI remains explorable in demo mode.
 
 ---
 
-## 💻 How to Run the Project
-
-This repository consists of a **FastAPI backend** (Python) and a **Vite/Three.js frontend** (Node.js).
+## 💻 Setup & Running Locally
 
 ### Prerequisites
 * **Node.js** (v18+)
 * **Python** (v3.10+)
-* **Ollama** installed on your system to run the Granite model locally.
+* **[Ollama](https://ollama.com/)**
+
+### 1. Pull the Local IBM Granite Model
+```bash
+ollama pull granite3.2:2b
+```
+Keep Ollama running in the background.
+
+### 2. Start the Python Backend (run from the project root)
+> **Important:** Run all backend commands from the **project root** (not inside `backend/`), because `backend/app.py` imports `backend.*` modules and reads `documents/`.
+
+```bash
+# Create and activate a virtual environment
+python -m venv backend/venv
+# Windows:
+.\backend\venv\Scripts\activate
+# macOS/Linux:
+# source backend/venv/bin/activate
+
+# Install Python dependencies
+pip install -r backend/requirements.txt
+
+# Generate the synthetic FIA rulebook and historical incident PDFs in documents/
+python backend/generate_pdfs.py
+
+# Start the FastAPI server (indexes documents/ with Docling + FAISS on startup)
+python -m backend.app
+```
+
+### 3. Start the Frontend
+In a separate terminal at the **project root**:
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser. (Optional: copy `.env.example` to `.env` if you host the backend on a non-default URL via `VITE_API_URL`.)
 
 ---
 
-### Step 1: Set Up & Run Ollama (IBM Granite)
-1. Download and install [Ollama](https://ollama.com/).
-2. Pull the IBM Granite model by running this command in your terminal:
-   ```bash
-   ollama pull granite3.2:2b
-   ```
-3. Keep Ollama running in the background.
+## ⚠️ Project Status & Limitations
+
+* **Not for real race control:** This is an educational hackathon prototype and must not be used for real-world motorsport safety or officiating.
+* **Synthetic data:** All car telemetry, G-force spikes, marshal radio chatter, and generated PDFs are synthetic or paraphrased from public records—no live FIA/F1 telemetry feeds are connected.
+* **Target latency vs. benchmarks:** Design goals (such as cutting manual 30–90s human review down toward sub-2s automated alerting) are conceptual targets, not validated race-track benchmarks.
+* **Planned / simulated components:**
+  * **Langflow:** `backend/langflow_service.py` currently orchestrates the pipeline directly with **LangChain** + Ollama; `backend/langflow_pipeline.json` is an export template for future Langflow UI orchestration.
+  * **UI Document Search:** The dashboard's *FIA Document Intelligence* search bar queries an in-memory keyword store (`src/simulation/DocumentStore.js`) for instant UI responsiveness, while **IBM Docling + FAISS** runs on the backend during incident classification.
 
 ---
 
-### Step 2: Configure the Backend
-1. Open a new terminal and navigate to the `backend` folder:
-   ```bash
-   cd backend
-   ```
-2. Create and activate a Python virtual environment:
-   ```bash
-   # Windows
-   python -m venv venv
-   .\venv\Scripts\activate
+## 📄 License
 
-   # macOS/Linux
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-3. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. **Generate the PDF Rulebooks & Datasets:** Run the generation script to create the synthetic FIA rules and historical incident PDFs inside the `documents/` folder:
-   ```bash
-   python generate_pdfs.py
-   ```
-5. **Run the FastAPI server:**
-   ```bash
-   python app.py
-   ```
-   *Note: On startup, the backend automatically uses **IBM Docling** to convert, chunk, and embed these PDFs into a local FAISS vector database.*
+Licensed under the [MIT License](LICENSE).
 
 ---
 
-### Step 3: Configure the Frontend
-1. Open a new terminal in the **root directory** of the project.
-2. Install Node packages:
-   ```bash
-   npm install
-   ```
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-4. Open your browser and navigate to the local link displayed (usually `http://localhost:5173`).
+## 👥 Team
 
----
-
-## 🏁 Key Features of the Dashboard
-
-* **3D Track View:** Real-time visualization of racing cars on track using Three.js.
-* **Live Telemetry Strip:** Interactive charts showing Speed, G-Force, Throttle, and Brake.
-* **Incident Feed:** Logs all minor, high, or critical incidents.
-* **🚨 Trigger Incident Button:** Simulates a critical 67G barrier crash (modeled after Romain Grosjean's 2020 Bahrain crash) to showcase the Granite AI's sub-second classification, explainable reasoning chain, and Safety/Red Flag recommendations.
-* **FIA Document Intelligence Search:** Allows stewards to type natural-language queries (e.g., *"Yellow flag rules"*, *"Jules Bianchi crash"*) to retrieve precise regulations and precedents parsed by **IBM Docling**.
+* **Mohammed Ayaan Adil Ahmed** — GitHub: [@git791](https://github.com/git791) · Email: [m.ayaan.a.ahmed@gmail.com](mailto:m.ayaan.a.ahmed@gmail.com)
+* **Sufiya Shariff** — GitHub: [@Suf78](https://github.com/Suf78) · Email: [sufiyashariff0786@gmail.com](mailto:sufiyashariff0786@gmail.com)

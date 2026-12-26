@@ -25,3 +25,5 @@ build/
 # Generated files / DBs (Optional, depending on if you want to commit your PDFs)
 # backend/documents/
 # backend/faiss_index/
+
+.vercel

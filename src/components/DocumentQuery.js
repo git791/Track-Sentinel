@@ -41,7 +41,7 @@ export class DocumentQuery {
     this.resultsEl.innerHTML = `
       <div style="text-align: center; padding: var(--space-lg); color: var(--text-tertiary);">
         <div class="loading-spinner" style="margin: 0 auto var(--space-sm);"></div>
-        <span style="font-family: var(--font-mono); font-size: var(--text-xs);">Querying Docling vector store...</span>
+        <span style="font-family: var(--font-mono); font-size: var(--text-xs);">Searching built-in FIA regulations & precedents...</span>
       </div>
     `;
 

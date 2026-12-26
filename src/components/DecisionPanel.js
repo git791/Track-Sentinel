@@ -24,29 +24,36 @@ export class DecisionPanel {
 
     const driver = DRIVERS[data.carIndex] || DRIVERS[0];
     const zone = MARSHAL_ZONES.find(z => z.id === data.marshalZone) || MARSHAL_ZONES[0];
-    const recKey = (data.recommendation || 'MONITOR').toUpperCase().replace(' ', '_');
-    const recLabel = data.recommendation === 'VSC' ? 'VIRTUAL SAFETY CAR'
-      : data.recommendation === 'SC' ? 'SAFETY CAR'
-      : data.recommendation === 'RED_FLAG' ? 'RED FLAG'
-      : data.recommendation === 'LOCAL_YELLOW' ? 'LOCAL YELLOW'
+    const recKey = (data.recommendation || 'MONITOR').toUpperCase().replace(/\s+/g, '_');
+    const isVsc = recKey === 'VSC' || recKey === 'VIRTUAL_SAFETY_CAR';
+    const isSc = recKey === 'SC' || recKey === 'SAFETY_CAR';
+    const isRed = recKey === 'RED_FLAG' || recKey === 'RED';
+    const isYellow = recKey === 'LOCAL_YELLOW' || recKey === 'YELLOW';
+
+    const recLabel = isVsc ? 'VIRTUAL SAFETY CAR'
+      : isSc ? 'SAFETY CAR'
+      : isRed ? 'RED FLAG'
+      : isYellow ? 'LOCAL YELLOW'
       : 'MONITOR';
-    
-    const cardClass = data.recommendation === 'VSC' ? 'decision-card--vsc'
-      : data.recommendation === 'SC' ? 'decision-card--sc'
-      : data.recommendation === 'RED_FLAG' ? 'decision-card--red'
+
+    const cardClass = isVsc ? 'decision-card--vsc'
+      : isSc ? 'decision-card--sc'
+      : isRed ? 'decision-card--red'
       : 'decision-card--monitor';
 
-    const recColor = data.recommendation === 'RED_FLAG' ? 'var(--color-danger)'
-      : data.recommendation === 'SC' || data.recommendation === 'VSC' ? 'var(--color-accent)'
+    const recColor = isRed ? 'var(--color-danger)'
+      : isSc || isVsc ? 'var(--color-accent)'
       : 'var(--color-primary)';
+
+    const modelBadge = data.modelId === 'fallback-offline' ? 'Demo Mode (Offline Fallback)' : 'IBM Granite (Local)';
 
     this.panelEl.innerHTML = `
       <div class="decision-card ${cardClass}">
         <div class="decision-card__recommendation">
           <div class="decision-rec__label">AI RECOMMENDATION</div>
           <div class="decision-rec__action" style="color: ${recColor}">${recLabel}</div>
-          <div class="decision-rec__confidence" style="color: ${recColor}">
-            Confidence: <span>${((data.confidence || 0.85) * 100).toFixed(1)}%</span>
+          <div class="decision-rec__confidence" style="color: var(--text-secondary); font-size: 11px; font-weight: 500;">
+            Source: <span style="font-size: 11px; font-weight: 600;">${modelBadge}</span>
           </div>
         </div>
         <div class="decision-card__details">

@@ -1,6 +1,5 @@
 import time
 import uuid
-import random
 from langchain_community.llms import Ollama
 from langchain_core.prompts import PromptTemplate
 from backend.docling_service import docling_service
@@ -90,6 +89,15 @@ class LangflowOrchestrator:
             {"step": 5, "analysis": "Recommendation", "detail": f"Deploy {parsed_response.get('recommendation', 'VSC')}"}
         ]
         
+        historical_precedents = [
+            {
+                "source": d.get("source", "Unknown"),
+                "excerpt": d.get("content", ""),
+                "score": d.get("score"),
+            }
+            for d in context_docs
+        ]
+
         return {
             "id": f"INC-{uuid.uuid4().hex[:8].upper()}",
             "incidentId": f"INC-{uuid.uuid4().hex[:8].upper()}",
@@ -99,12 +107,11 @@ class LangflowOrchestrator:
             "position": raw_incident.get("position", 0.0),
             "severity": final_severity,
             "recommendation": parsed_response.get("recommendation", "VSC"),
-            "confidence": round(0.75 + random.random() * 0.2, 3),
             "reasoning": reasoning_steps,
-            "historicalPrecedents": [],
+            "historicalPrecedents": historical_precedents,
             "actionWindow": 10,
             "processingTimeMs": round((time.time() - start_time) * 1000, 2),
-            "modelId": "granite3.2:2b-langflow"
+            "modelId": "granite3.2:2b-langchain"
         }
 
 langflow_orchestrator = LangflowOrchestrator()

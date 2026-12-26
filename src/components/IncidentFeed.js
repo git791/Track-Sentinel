@@ -99,12 +99,7 @@ export class IncidentFeed {
       </div>
       <div class="incident-card__footer">
         <span class="severity-badge severity-badge--${severityKey}">${severity.label}</span>
-        <div class="confidence-meter">
-          <div class="confidence-bar">
-            <div class="confidence-bar__fill" style="width:${(incident.confidence || 0.85) * 100}%"></div>
-          </div>
-          <span class="confidence-value">${((incident.confidence || 0.85) * 100).toFixed(1)}%</span>
-        </div>
+        <span class="incident-card__time">${incident.gForce ? `${Math.abs(incident.gForce).toFixed(1)}G` : ''}</span>
       </div>
     `;
 

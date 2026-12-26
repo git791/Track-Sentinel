@@ -70,8 +70,9 @@ class SeverityClassifierClass {
    */
   async _classify(raw) {
     try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
       // Call the local Python backend
-      const response = await fetch('http://localhost:8000/api/incident/classify', {
+      const response = await fetch(`${apiUrl}/api/incident/classify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -124,24 +125,58 @@ class SeverityClassifierClass {
   }
 
   _getFallbackClassification(raw) {
-    // Simple fallback structure when backend is unreachable
+    // Deterministic rule-based fallback when Python backend is unreachable
+    const gForce = Math.abs(raw.gForce || 0);
+    const speedDrop = raw.speedDrop || 0;
+
+    let severity = 'MINOR';
+    let recommendation = 'LOCAL_YELLOW';
+    let actionWindow = 15;
+
+    if (gForce >= 40 || speedDrop >= 200) {
+      severity = 'CRITICAL';
+      recommendation = 'SC';
+      actionWindow = 10;
+    } else if (gForce >= 15 || speedDrop >= 100) {
+      severity = 'HIGH';
+      recommendation = 'VSC';
+      actionWindow = 12;
+    }
+
+    const incId = `INC-DEMO-${Date.now().toString(36).toUpperCase()}`;
     return {
-      incidentId: `INC-FALLBACK-${Date.now()}`,
+      id: incId,
+      incidentId: incId,
       timestamp: raw.timestamp || Date.now(),
       classifiedAt: Date.now(),
-      carIndex: raw.carIndex,
-      severity: "MINOR",
-      severityMeta: this._getSeverityMeta("MINOR"),
-      confidence: 0.5,
-      recommendation: "Local Yellow",
-      reasoning: [{
-        step: 1,
-        analysis: "Backend Error",
-        detail: "Could not connect to Python backend. Ensure uvicorn is running on port 8000."
-      }],
+      carIndex: raw.carIndex ?? 0,
+      marshalZone: raw.marshalZone || 12,
+      type: raw.type || 'BARRIER_IMPACT',
+      gForce: raw.gForce || 0,
+      speedDrop: raw.speedDrop || 0,
+      severity,
+      severityMeta: this._getSeverityMeta(severity),
+      recommendation,
+      reasoning: [
+        {
+          step: 1,
+          analysis: 'Telemetry Thresholds (Offline Demo)',
+          detail: `Detected ${gForce.toFixed(1)}G deceleration and ${speedDrop.toFixed(0)} km/h speed drop.`
+        },
+        {
+          step: 2,
+          analysis: 'Rule-Based Severity',
+          detail: `Classified as ${severity} using deterministic G-force/speed thresholds (backend offline).`
+        },
+        {
+          step: 3,
+          analysis: 'Recommended Action',
+          detail: `Deploy ${recommendation === 'SC' ? 'Safety Car' : recommendation === 'VSC' ? 'Virtual Safety Car' : 'Local Yellow'} and neutralize affected marshal zone.`
+        }
+      ],
       historicalPrecedents: [],
-      actionWindow: 15,
-      modelId: "fallback-offline",
+      actionWindow,
+      modelId: 'fallback-offline',
       processingTimeMs: 0
     };
   }
