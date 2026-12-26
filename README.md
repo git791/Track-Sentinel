@@ -20,7 +20,7 @@ Built for the IBM SkillsBuild AI Builders Challenge (May 2026).
 * **Live Telemetry Strip (Chart.js):** Plots Speed, G-Force, Throttle, and Brake inputs for any selected driver.
 * **Incident Feed and Trigger Incident Button:** Automatically flags high-G impacts, sudden speed drops, or off-track events, and includes a manual **Trigger Incident** button to simulate a critical barrier crash.
 * **AI Decision Support and XAI Reasoning:** Recommends `Local Yellow`, `VSC`, `Safety Car`, or `Red Flag` with an action-window countdown, Confirm/Override buttons, a step-by-step reasoning chain, and retrieved Docling precedents.
-* **FIA Document Intelligence Search (Simulated):** Built-in keyword search in the dashboard over paraphrased FIA Appendix H rules and historical F1 incidents.
+* **FIA Document Intelligence Search:** Queries the backend **IBM Docling + FAISS** vector store (`GET /api/documents/query`) over FIA Appendix H rules and historical F1 incidents, with automatic fallback to an in-memory keyword store when offline.
 
 ---
 
@@ -89,7 +89,7 @@ self.vectorstore = FAISS.from_documents(all_splits, self.embeddings)
 ### 3. Granite Classification with Retrieved Context (`backend/langflow_service.py`)
 Queries Docling/FAISS for relevant rules and precedents, prompts local Granite, and returns structured JSON:
 ```python
-self.llm = Ollama(model="granite3.2:2b", num_predict=180, temperature=0.2)
+self.llm = Ollama(model="granite3.2:2b", num_predict=400, temperature=0.2)
 context_docs = docling_service.query(query, top_k=3)
 llm_response = self.llm.invoke(formatted_prompt)
 ```
@@ -160,7 +160,7 @@ Open `http://localhost:5173`. Optional: copy `.env.example` to `.env` if you run
 * **Synthetic data:** All car telemetry, G-force spikes, marshal radio messages, and generated PDFs are synthetic or paraphrased from public records. No live FIA or F1 feeds are connected.
 * **Target figures, not benchmarks:** Any target response times mentioned in project planning (such as reducing 30 to 90 second manual review toward sub-2 second alerting) are design goals, not measured track benchmarks. On CPU-only machines, local `granite3.2:2b` inference can take several seconds per call.
 * **LangChain vs. Langflow:** `backend/langflow_service.py` orchestrates the pipeline directly with **LangChain** and Ollama. `backend/langflow_pipeline.json` is an export template for future Langflow UI integration.
-* **UI Document Search:** The *FIA Document Intelligence* search box in the dashboard searches an in-memory keyword store (`src/simulation/DocumentStore.js`), while **IBM Docling + FAISS** runs on the backend during incident classification.
+* **UI Document Search Offline Fallback:** When the Python backend is running, the dashboard's *FIA Document Intelligence* search queries **IBM Docling + FAISS** directly; when offline, it falls back to `src/simulation/DocumentStore.js`.
 
 ---
 

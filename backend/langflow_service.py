@@ -7,7 +7,7 @@ from backend.docling_service import docling_service
 class LangflowOrchestrator:
     def __init__(self):
         # We use Granite model running locally via Ollama
-        self.llm = Ollama(model="granite3.2:2b", num_predict=180, temperature=0.2)
+        self.llm = Ollama(model="granite3.2:2b", num_predict=400, temperature=0.2)
         
     def classify_incident(self, raw_incident):
         start_time = time.time()
@@ -48,6 +48,7 @@ class LangflowOrchestrator:
         
         # In a real Langflow setup, this would be an API call to the Langflow endpoint.
         # Here we simulate the pipeline using Langchain and the local Granite model.
+        rule_rec = {"CRITICAL": "Safety Car", "HIGH": "VSC", "MINOR": "Local Yellow"}[severity]
         try:
             formatted_prompt = prompt.format(
                 car_index=raw_incident.get("carIndex"),
@@ -59,32 +60,29 @@ class LangflowOrchestrator:
             )
             llm_response = self.llm.invoke(formatted_prompt)
         except Exception as e:
-            llm_response = f'{{"severity": "{severity}", "recommendation": "VSC", "reasoning_chain": "Fallback response due to LLM error: {str(e)}" }}'
+            llm_response = f'{{"severity": "{severity}", "recommendation": "{rule_rec}", "reasoning_chain": "Fallback response due to LLM error: {str(e)}" }}'
             
         # Parse output and format to match frontend expectations
         import json
         import re
         
-        parsed_response = {}
         try:
-            # Try to extract JSON from the LLM output
-            json_match = re.search(r'\{.*\}', llm_response, re.DOTALL)
-            if json_match:
-                parsed_response = json.loads(json_match.group(0))
-        except:
-            parsed_response = {
-                "severity": severity,
-                "recommendation": "Safety Car" if severity == "CRITICAL" else ("VSC" if severity == "HIGH" else "Local Yellow"),
-                "reasoning_chain": llm_response
-            }
+            parsed_response = json.loads(re.search(r'\{.*\}', llm_response, re.DOTALL).group(0))
+        except (AttributeError, json.JSONDecodeError):
+            parsed_response = {"reasoning_chain": llm_response}
+        parsed_response.setdefault("severity", severity)
+        parsed_response.setdefault("recommendation", rule_rec)
             
         final_severity = parsed_response.get("severity", severity).upper()
+        reasoning_chain = parsed_response.get("reasoning_chain", "")
+        if isinstance(reasoning_chain, list):
+            reasoning_chain = " ".join(str(x) for x in reasoning_chain)
         
         # Mock reasoning steps for the frontend UI structure
         reasoning_steps = [
             {"step": 1, "analysis": "Telemetry", "detail": f"G-Force {g_force}G detected."},
             {"step": 2, "analysis": "Vehicle Status", "detail": f"Speed dropped by {speed_drop} km/h."},
-            {"step": 3, "analysis": "LLM Reasoning", "detail": parsed_response.get("reasoning_chain", "")},
+            {"step": 3, "analysis": "LLM Reasoning", "detail": reasoning_chain},
             {"step": 4, "analysis": "Precedent", "detail": f"Found {len(context_docs)} relevant context docs."},
             {"step": 5, "analysis": "Recommendation", "detail": f"Deploy {parsed_response.get('recommendation', 'VSC')}"}
         ]

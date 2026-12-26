@@ -41,5 +41,12 @@ async def classify_incident(payload: IncidentPayload):
     result = langflow_orchestrator.classify_incident(raw_incident)
     return result
 
+@app.get("/api/documents/query")
+async def query_documents(q: str = "", top_k: int = 5):
+    if not q.strip():
+        return {"results": [], "source": "docling-faiss"}
+    results = docling_service.query(q.strip(), top_k=top_k)
+    return {"results": results, "source": "docling-faiss"}
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

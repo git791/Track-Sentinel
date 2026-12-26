@@ -33,23 +33,53 @@ export class DocumentQuery {
     });
   }
 
-  _search() {
+  async _search() {
     const query = this.inputEl.value.trim();
-    if (!query || !this.documentStore) return;
+    if (!query) return;
 
     // Show loading
     this.resultsEl.innerHTML = `
       <div style="text-align: center; padding: var(--space-lg); color: var(--text-tertiary);">
         <div class="loading-spinner" style="margin: 0 auto var(--space-sm);"></div>
-        <span style="font-family: var(--font-mono); font-size: var(--text-xs);">Searching built-in FIA regulations & precedents...</span>
+        <span style="font-family: var(--font-mono); font-size: var(--text-xs);">Querying IBM Docling + FAISS...</span>
       </div>
     `;
 
-    // Simulated query delay
-    setTimeout(() => {
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const resp = await fetch(`${apiUrl}/api/documents/query?q=${encodeURIComponent(query)}&top_k=5`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      if (Array.isArray(data.results) && data.results.length > 0) {
+        this._renderDoclingResults(data.results);
+        return;
+      }
+    } catch (err) {
+      // Backend offline — fall back to built-in DocumentStore
+    }
+
+    if (this.documentStore) {
       const results = this.documentStore.query(query);
       this._renderResults(results);
-    }, 800);
+    }
+  }
+
+  _renderDoclingResults(results) {
+    this.resultsEl.innerHTML = '';
+    results.slice(0, 5).forEach((item, i) => {
+      const el = document.createElement('div');
+      el.className = 'doc-result';
+      el.style.animationDelay = `${i * 0.1}s`;
+
+      const distance = typeof item.score === 'number' ? `Distance: ${item.score.toFixed(3)}` : '';
+      el.innerHTML = `
+        <div class="doc-result__type">DOCLING + FAISS</div>
+        <div class="doc-result__title">${item.source || 'FIA Document'}</div>
+        <div class="doc-result__text">${item.content || ''}</div>
+        <div class="doc-result__meta">${distance}</div>
+      `;
+      this.resultsEl.appendChild(el);
+    });
   }
 
   _renderResults(results) {
