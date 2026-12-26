@@ -141,8 +141,19 @@ export class DecisionPanel {
     });
 
     // Deploy the recommended status
-    const statusMap = { 'VSC': 'VSC', 'SC': 'SC', 'RED_FLAG': 'RED', 'LOCAL_YELLOW': 'YELLOW', 'MONITOR': 'GREEN' };
-    EventBus.emit('status:changed', statusMap[this.activeDecision.recommendation] || 'GREEN');
+    const key = (this.activeDecision.recommendation || '').toUpperCase().replace(/\s+/g, '_');
+    const statusMap = {
+      VSC: 'VSC',
+      VIRTUAL_SAFETY_CAR: 'VSC',
+      SC: 'SC',
+      SAFETY_CAR: 'SC',
+      RED: 'RED',
+      RED_FLAG: 'RED',
+      YELLOW: 'YELLOW',
+      LOCAL_YELLOW: 'YELLOW',
+      MONITOR: 'GREEN',
+    };
+    EventBus.emit('status:changed', statusMap[key] || 'YELLOW');
 
     this._showToast(`✅ AI recommendation CONFIRMED: ${this.activeDecision.recommendation}`, 'success');
     

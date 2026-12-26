@@ -23,10 +23,10 @@ import {
 
 // ─── Detection Thresholds ──────────────────────────────────────────────────────
 
-/** Longitudinal G-force threshold for crash detection */
-const G_THRESHOLD = 4;
+/** Longitudinal G-force threshold for crash detection (normal F1 braking/cornering is <= 6G) */
+const G_THRESHOLD = 7.5;
 /** Speed drop threshold in km/h for sudden deceleration */
-const SPEED_DROP_THRESHOLD = 100;
+const SPEED_DROP_THRESHOLD = 160;
 /** Time window for speed drop detection (ms) */
 const SPEED_DROP_WINDOW = 500;
 /** Number of ticks in the detection window (at 100ms per tick) */
@@ -35,10 +35,10 @@ const SPEED_DROP_TICKS = Math.ceil(SPEED_DROP_WINDOW / RACE_CONFIG.telemetryUpda
 const TRACK_POSITION_MIN = -0.015;
 /** Maximum track position for valid data */
 const TRACK_POSITION_MAX = 1.015;
-/** Cooldown period between detections for the same car (ms) */
-const DETECTION_COOLDOWN = 5000;
+/** Cooldown period between detections for the same car (ms) — exceeds max anomaly duration */
+const DETECTION_COOLDOWN = 10000;
 /** Minimum speed to consider a car "running" (avoid false positives on stationary) */
-const MIN_RUNNING_SPEED = 15;
+const MIN_RUNNING_SPEED = 40;
 
 // ─── IncidentDetector Class ────────────────────────────────────────────────────
 
@@ -189,16 +189,14 @@ class IncidentDetectorClass {
       signals.push('off_track');
     }
 
-    // 4. Car stationary on track (speed near zero after being in motion)
-    if (car.speed < 5 && speedHistory.length > 3 && speedHistory[0] > 50) {
+    // 4. Car stationary on track (speed near zero after high-speed running)
+    if (car.speed < 5 && speedHistory.length > 3 && speedHistory[0] > 80) {
       signals.push('stationary');
     }
 
-    // 5. Anomaly flag from TelemetryEngine
-    if (car.isAnomaly) {
-      if (!signals.includes('g_spike') && car.anomalyType === 'g_spike') signals.push('g_spike');
-      if (!signals.includes('off_track') && car.anomalyType === 'off_track') signals.push('off_track');
-      if (!signals.includes('speed_drop') && car.anomalyType === 'speed_drop') signals.push('speed_drop');
+    // 5. Off-track anomaly flag from TelemetryEngine (only on initial high-G or off-track state)
+    if (car.isAnomaly && car.anomalyType === 'off_track' && !signals.includes('off_track')) {
+      signals.push('off_track');
     }
 
     return signals;

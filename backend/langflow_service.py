@@ -7,7 +7,7 @@ from backend.docling_service import docling_service
 class LangflowOrchestrator:
     def __init__(self):
         # We use Granite model running locally via Ollama
-        self.llm = Ollama(model="granite3.2:2b")
+        self.llm = Ollama(model="granite3.2:2b", num_predict=180, temperature=0.2)
         
     def classify_incident(self, raw_incident):
         start_time = time.time()

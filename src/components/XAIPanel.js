@@ -40,6 +40,35 @@ export class XAIPanel {
       this.contentEl.appendChild(stepEl);
     });
 
+    // Display historical precedents / retrieved context if returned by backend
+    if (Array.isArray(data.historicalPrecedents) && data.historicalPrecedents.length > 0) {
+      const precSection = document.createElement('div');
+      precSection.style.cssText = 'margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-subtle);';
+
+      const heading = document.createElement('div');
+      heading.style.cssText = 'font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); letter-spacing: 1px; margin-bottom: var(--space-xs);';
+      heading.textContent = 'RETRIEVED PRECEDENTS & REGULATIONS (DOCLING)';
+      precSection.appendChild(heading);
+
+      data.historicalPrecedents.forEach((p) => {
+        const item = document.createElement('div');
+        item.className = 'xai-step';
+        item.style.cssText = 'padding: var(--space-xs) var(--space-sm); margin-bottom: var(--space-xs);';
+        const src = p.source || (p.grandPrix ? `${p.year || ''} ${p.grandPrix}`.trim() : 'Document');
+        const text = p.excerpt || p.response || '';
+        const snippet = text.length > 180 ? `${text.slice(0, 180)}…` : text;
+        item.innerHTML = `
+          <div class="xai-step__content">
+            <div class="xai-step__title">${src}</div>
+            <div class="xai-step__detail">${snippet}</div>
+          </div>
+        `;
+        precSection.appendChild(item);
+      });
+
+      this.contentEl.appendChild(precSection);
+    }
+
     // Add model attribution
     const attr = document.createElement('div');
     attr.style.cssText = 'font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); text-align: center; padding: var(--space-md); letter-spacing: 1px;';

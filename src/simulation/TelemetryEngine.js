@@ -301,6 +301,9 @@ class TelemetryEngineClass {
 
     // Move car to the incident location
     car.position = zone.trackParam + (Math.random() - 0.5) * 0.01;
+    if (type === 'BARRIER_IMPACT' && car.speed < 240) {
+      car.speed = 255 + Math.random() * 20;
+    }
 
     // Select anomaly type based on incident type
     let anomalyType = 'speed_drop';
@@ -381,6 +384,11 @@ class TelemetryEngineClass {
         // Anomaly over — recover
         car.isAnomaly = false;
         car.anomalyType = null;
+        car._peakTicks = 0;
+      } else if (car._peakTicks > 0) {
+        // Preserve initial impact G-force for IncidentDetector to observe
+        car._peakTicks--;
+        return;
       } else {
         // Keep anomalous state, minor drift
         if (car.anomalyType === 'speed_drop' || car.anomalyType === 'g_spike') {
@@ -514,6 +522,7 @@ class TelemetryEngineClass {
     car._baseSpeed = car.speed;
     car.isAnomaly = true;
     car.anomalyType = anomalyType;
+    car._peakTicks = 2;
     car._anomalyTicks = 30 + Math.floor(Math.random() * 30); // 3-6 seconds at 100ms ticks
 
     const zone = this._nearestZone(car.position);
@@ -521,7 +530,9 @@ class TelemetryEngineClass {
     switch (anomalyType) {
       case 'g_spike':
         // Sudden massive deceleration
-        car.gForceLon = -(15 + Math.random() * 40); // -15G to -55G
+        car.gForceLon = incidentType === 'BARRIER_IMPACT'
+          ? -(55 + Math.random() * 15) // -55G to -70G critical barrier impact
+          : -(15 + Math.random() * 40); // -15G to -55G
         car.gForceLat = noise(0, 8);
         car.speed = clamp(car.speed * 0.05, 0, 20); // Near-stop
         car.throttle = 0;
